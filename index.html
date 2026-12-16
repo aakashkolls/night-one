@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>body{background:radial-gradient(ellipse at top,#30161b,#090a0c 65%);color:#ece6de;font:17px/1.55 system-ui;min-height:100vh;margin:0;display:grid;place-content:center}main{width:min(86vw,610px);padding:36px 0}h1{font:normal 44px Georgia;margin:.4em 0}small{color:#ea8878;letter-spacing:.15em}input,button{padding:14px;font:inherit;border:1px solid #775552;border-radius:5px;background:#141316;color:white;box-sizing:border-box}input{width:100%}button{background:#973a35;cursor:pointer;margin-top:12px}a{color:#efad9d}li{margin:12px 0}</style><title>Night One</title><main><small>PRIVATE PLAYTEST</small><h1>Night One</h1><p id="status">Open the complete invitation link to play.</p></main><script>async function unlock(){
+ const status=document.getElementById('status')
+ const raw=location.hash.slice(1)
+ if(!/^[A-Za-z0-9_-]{43}$/.test(raw))return
+ status.textContent='Loading Night One…'
+ try{
+ const bytes=Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0))
+ const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
+ const blocks=await Promise.all(["night-0.bin","night-1.bin","night-2.bin","night-3.bin"].map(async name=>{
+ const r=await fetch(name,{cache:'no-cache'});if(!r.ok)throw Error();return r.arrayBuffer()
+ }))
+ const data=new Uint8Array(await new Blob(blocks).arrayBuffer())
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12))
+ const html=new TextDecoder().decode(plain)
+ document.open();document.write(html);document.close()
+ }catch{status.textContent='Could not open this build. Check the full link and try again.'}
+}
+unlock()</script>
